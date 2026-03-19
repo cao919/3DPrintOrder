@@ -1,36 +1,16 @@
 {
-  "agents": {
-    "defaults": {
-      "compaction": {
-        "mode": "safeguard"
-      },
-      "imageModel": {
-        "primary": "coze/doubao-seed-1-8-251228"
-      },
-      "maxConcurrent": 4,
-      "memorySearch": {
-        "fallback": "none",
-        "model": "doubao-embedding-vision-251215",
-        "provider": "openai",
-        "query": {
-          "hybrid": {
-            "textWeight": 0.15,
-            "vectorWeight": 0.85
-          }
-        },
-        "remote": {
-          "apiKey": "${COZE_WORKLOAD_IDENTITY_API_KEY}",
-          "baseUrl": "${COZE_INTEGRATION_MODEL_BASE_URL}"
-        }
-      },
-      "model": {
-        "primary": "coze/auto"
-      },
-      "subagents": {
-        "maxConcurrent": 8
-      },
-      "workspace": "/workspace/projects/workspace"
-    }
+  "meta": {
+    "lastTouchedVersion": "2026.3.12",
+    "lastTouchedAt": "2026-03-18T18:06:52.557Z"
+  },
+  "wizard": {
+    "lastRunAt": "2026-02-05T16:16:05.545Z",
+    "lastRunVersion": "2026.2.1",
+    "lastRunCommand": "onboard",
+    "lastRunMode": "local"
+  },
+  "update": {
+    "checkOnStart": false
   },
   "browser": {
     "enabled": false,
@@ -39,302 +19,264 @@
       "--test-type"
     ]
   },
+  "models": {
+    "providers": {
+      "coze": {
+        "baseUrl": "${COZE_INTEGRATION_MODEL_BASE_URL}",
+        "apiKey": "${COZE_WORKLOAD_IDENTITY_API_KEY}",
+        "api": "openai-completions",
+        "models": [
+          {
+            "id": "auto",
+            "name": "自动",
+            "api": "openai-completions",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "contextWindow": 200000,
+            "maxTokens": 8192
+          },
+          {
+            "id": "kimi-k2-5-260127",
+            "name": "Kimi K2.5",
+            "api": "openai-completions",
+            "reasoning": false,
+            "input": [
+              "text",
+              "image"
+            ],
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "contextWindow": 256000,
+            "maxTokens": 8192
+          },
+          {
+            "id": "glm-4-7-251222",
+            "name": "GLM 4.7",
+            "api": "openai-completions",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "contextWindow": 200000,
+            "maxTokens": 8192
+          },
+          {
+            "id": "deepseek-v3-2-251201",
+            "name": "DeepSeek 3.2",
+            "api": "openai-completions",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "contextWindow": 128000,
+            "maxTokens": 8192
+          },
+          {
+            "id": "doubao-seed-1-8-251228",
+            "name": "豆包 1.8",
+            "api": "openai-completions",
+            "reasoning": false,
+            "input": [
+              "text",
+              "image"
+            ],
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "contextWindow": 256000,
+            "maxTokens": 8192
+          },
+          {
+            "id": "doubao-seed-2-0-pro-260215",
+            "name": "豆包 2.0 Pro",
+            "api": "openai-completions",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "contextWindow": 256000,
+            "maxTokens": 8192
+          },
+          {
+            "id": "doubao-seed-2-0-lite-260215",
+            "name": "豆包 2.0 Lite",
+            "api": "openai-completions",
+            "reasoning": false,
+            "input": [
+              "text",
+              "image"
+            ],
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "contextWindow": 256000,
+            "maxTokens": 8192
+          },
+          {
+            "id": "doubao-seed-2-0-mini-260215",
+            "name": "豆包 2.0 Mini",
+            "api": "openai-completions",
+            "reasoning": false,
+            "input": [
+              "text",
+              "image"
+            ],
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "contextWindow": 256000,
+            "maxTokens": 8192
+          }
+        ]
+      }
+    }
+  },
+  "agents": {
+    "defaults": {
+      "model": {
+        "primary": "coze/auto"
+      },
+      "imageModel": {
+        "primary": "coze/doubao-seed-1-8-251228"
+      },
+      "workspace": "/workspace/projects/workspace",
+      "memorySearch": {
+        "provider": "openai",
+        "remote": {
+          "baseUrl": "${COZE_INTEGRATION_MODEL_BASE_URL}",
+          "apiKey": "${COZE_WORKLOAD_IDENTITY_API_KEY}"
+        },
+        "fallback": "none",
+        "model": "doubao-embedding-vision-251215",
+        "query": {
+          "hybrid": {
+            "vectorWeight": 0.85,
+            "textWeight": 0.15
+          }
+        }
+      },
+      "compaction": {
+        "mode": "safeguard"
+      },
+      "maxConcurrent": 4,
+      "subagents": {
+        "maxConcurrent": 8
+      }
+    }
+  },
+  "tools": {
+    "deny": [
+      "tts",
+      "browser"
+    ],
+    "web": {
+      "search": {
+        "enabled": false
+      },
+      "fetch": {
+        "enabled": false
+      }
+    }
+  },
+  "messages": {
+    "ackReactionScope": "group-mentions"
+  },
+  "commands": {
+    "native": "auto",
+    "nativeSkills": "auto",
+    "restart": true,
+    "ownerDisplay": "raw"
+  },
   "channels": {
     "feishu": {
-      "allowFrom": [],
-      "appId": "",
-      "appSecret": "",
+      "allowFrom": [
+        "ou_624dabc99ae74c5d687446bfa2266221"
+      ],
+      "appId": "cli_a930558783b8dbd6",
+      "appSecret": "NTbeawWNB4FzIOMi8GBEZguvad44CwNc",
       "connectionMode": "websocket",
-      "dmPolicy": "pairing",
+      "dmPolicy": "allowlist",
       "domain": "feishu",
-      "enabled": false,
+      "enabled": true,
       "groupAllowFrom": [],
       "groupPolicy": "open",
       "requireMention": true,
       "streaming": true
     }
   },
-  "commands": {
-    "native": "auto",
-    "nativeSkills": "auto",
-    "ownerDisplay": "raw",
-    "restart": true
-  },
   "gateway": {
-    "auth": {
-      "mode": "token",
-      "token": "5bc30c67-9abb-4fb0-ba62-992f7da0996f"
-    },
+    "port": 5000,
+    "mode": "local",
     "bind": "loopback",
     "controlUi": {
+      "enabled": true,
       "allowedOrigins": [
         "https://dev.coze.site"
       ],
-      "dangerouslyDisableDeviceAuth": true,
-      "enabled": true
+      "dangerouslyDisableDeviceAuth": true
     },
-    "mode": "local",
-    "nodes": {
-      "browser": {
-        "mode": "off"
-      }
-    },
-    "port": 5000,
-    "tailscale": {
-      "mode": "off",
-      "resetOnExit": false
+    "auth": {
+      "mode": "token",
+      "token": "c4f82428-bb93-4182-a3cf-7e21abca8a7c"
     },
     "trustedProxies": [
       "::1",
       "127.0.0.1"
-    ]
-  },
-  "messages": {
-    "ackReactionScope": "group-mentions"
-  },
-  "meta": {
-    "lastTouchedAt": "2026-03-13T14:15:59.363Z",
-    "lastTouchedVersion": "2026.3.12"
-  },
-  "models": {
-    "providers": {
-      "coze": {
-        "api": "openai-completions",
-        "apiKey": "${COZE_WORKLOAD_IDENTITY_API_KEY}",
-        "baseUrl": "${COZE_INTEGRATION_MODEL_BASE_URL}",
-        "models": [
-          {
-            "api": "openai-completions",
-            "contextWindow": 200000,
-            "cost": {
-              "cacheRead": 0,
-              "cacheWrite": 0,
-              "input": 0,
-              "output": 0
-            },
-            "id": "auto",
-            "input": [
-              "text"
-            ],
-            "maxTokens": 8192,
-            "name": "自动",
-            "reasoning": false
-          },
-          {
-            "api": "openai-completions",
-            "contextWindow": 256000,
-            "cost": {
-              "cacheRead": 0,
-              "cacheWrite": 0,
-              "input": 0,
-              "output": 0
-            },
-            "id": "kimi-k2-5-260127",
-            "input": [
-              "text",
-              "image"
-            ],
-            "maxTokens": 8192,
-            "name": "Kimi K2.5",
-            "reasoning": false
-          },
-          {
-            "api": "openai-completions",
-            "contextWindow": 200000,
-            "cost": {
-              "cacheRead": 0,
-              "cacheWrite": 0,
-              "input": 0,
-              "output": 0
-            },
-            "id": "glm-4-7-251222",
-            "input": [
-              "text"
-            ],
-            "maxTokens": 8192,
-            "name": "GLM 4.7",
-            "reasoning": false
-          },
-          {
-            "api": "openai-completions",
-            "contextWindow": 128000,
-            "cost": {
-              "cacheRead": 0,
-              "cacheWrite": 0,
-              "input": 0,
-              "output": 0
-            },
-            "id": "deepseek-v3-2-251201",
-            "input": [
-              "text"
-            ],
-            "maxTokens": 8192,
-            "name": "DeepSeek 3.2",
-            "reasoning": false
-          },
-          {
-            "api": "openai-completions",
-            "contextWindow": 256000,
-            "cost": {
-              "cacheRead": 0,
-              "cacheWrite": 0,
-              "input": 0,
-              "output": 0
-            },
-            "id": "doubao-seed-1-8-251228",
-            "input": [
-              "text",
-              "image"
-            ],
-            "maxTokens": 8192,
-            "name": "豆包 1.8",
-            "reasoning": false
-          },
-          {
-            "api": "openai-completions",
-            "contextWindow": 256000,
-            "cost": {
-              "cacheRead": 0,
-              "cacheWrite": 0,
-              "input": 0,
-              "output": 0
-            },
-            "id": "doubao-seed-2-0-pro-260215",
-            "input": [
-              "text",
-              "image"
-            ],
-            "maxTokens": 8192,
-            "name": "豆包 2.0 Pro",
-            "reasoning": true
-          },
-          {
-            "api": "openai-completions",
-            "contextWindow": 256000,
-            "cost": {
-              "cacheRead": 0,
-              "cacheWrite": 0,
-              "input": 0,
-              "output": 0
-            },
-            "id": "doubao-seed-2-0-lite-260215",
-            "input": [
-              "text",
-              "image"
-            ],
-            "maxTokens": 8192,
-            "name": "豆包 2.0 Lite",
-            "reasoning": false
-          },
-          {
-            "api": "openai-completions",
-            "contextWindow": 256000,
-            "cost": {
-              "cacheRead": 0,
-              "cacheWrite": 0,
-              "input": 0,
-              "output": 0
-            },
-            "id": "doubao-seed-2-0-mini-260215",
-            "input": [
-              "text",
-              "image"
-            ],
-            "maxTokens": 8192,
-            "name": "豆包 2.0 Mini",
-            "reasoning": false
-          }
-        ]
-      }
-    }
-  },
-  "plugins": {
-    "allow": [
-      "wecom",
-      "openclaw-cozeloop-trace",
-      "openclaw-lark",
-      "coze-openclaw-plugin"
     ],
-    "entries": {
-      "coze-openclaw-plugin": {
-        "config": {
-          "apiKey": "${COZE_WORKLOAD_IDENTITY_API_KEY}"
-        },
-        "enabled": true
-      },
-      "feishu": {
-        "enabled": false
-      },
-      "openclaw-cozeloop-trace": {
-        "config": {
-          "authorization": "Bearer ${COZE_LOOP_API_TOKEN}",
-          "workspaceId": "${COZE_PROJECT_SPACE_ID}"
-        },
-        "enabled": true
-      },
-      "openclaw-lark": {
-        "enabled": true
-      },
-      "wecom": {
-        "enabled": true
-      }
+    "tailscale": {
+      "mode": "off",
+      "resetOnExit": false
     },
-    "installs": {
-      "coze-openclaw-plugin": {
-        "installPath": "/workspace/projects/extensions/coze-openclaw-plugin",
-        "installedAt": "2026-03-13T14:15:59.304Z",
-        "integrity": "sha512-7eXudz7Ps8Lce09FpsUiSbFBsfn7p/T2WvKHmisymlf3LP6XW7RRWbWl2F1hfg05b9PPfEwMwO41EDdxYYIgUQ==",
-        "resolvedAt": "2026-03-13T14:14:02.620Z",
-        "resolvedName": "coze-openclaw-plugin",
-        "resolvedSpec": "coze-openclaw-plugin@0.1.1",
-        "resolvedVersion": "0.1.1",
-        "shasum": "9e0a6c2dc0564baba2d5e9e008848e502c2f790a",
-        "source": "npm",
-        "spec": "coze-openclaw-plugin",
-        "version": "0.1.1"
-      },
-      "openclaw-cozeloop-trace": {
-        "installPath": "/workspace/projects/extensions/openclaw-cozeloop-trace",
-        "installedAt": "2026-03-13T13:34:57.773Z",
-        "integrity": "sha512-TbKDqaTGZ4uIObeoiT6uPjnI1uQ6QIXp2ZIYJi+gprnJeP+y7YLUPPbDjO4e6r564fy0axhDYdRaCRw/sG15kA==",
-        "resolvedAt": "2026-03-13T13:34:51.625Z",
-        "resolvedName": "@cozeloop/openclaw-cozeloop-trace",
-        "resolvedSpec": "@cozeloop/openclaw-cozeloop-trace@0.1.1",
-        "resolvedVersion": "0.1.1",
-        "shasum": "0ce37514af019b73d270a70e1dd78c116ee2ed53",
-        "source": "npm",
-        "spec": "@cozeloop/openclaw-cozeloop-trace",
-        "version": "0.1.1"
-      },
-      "openclaw-lark": {
-        "installPath": "/workspace/projects/extensions/openclaw-lark",
-        "installedAt": "2026-03-13T13:35:11.560Z",
-        "integrity": "sha512-MNcDrerQrO42I09w+M8q6dwnWHMKxOnXSCLG4qNwcekjGeDmA53lIuWJtGMpjTzvDjYkoWnN+8Zg78+FRCSV9w==",
-        "resolvedAt": "2026-03-13T13:34:58.569Z",
-        "resolvedName": "@larksuite/openclaw-lark",
-        "resolvedSpec": "@larksuite/openclaw-lark@2026.3.12",
-        "resolvedVersion": "2026.3.12",
-        "shasum": "113a4f9e9802fbb6b8c65677f1ede2c36e823a72",
-        "source": "npm",
-        "spec": "@larksuite/openclaw-lark",
-        "version": "2026.3.12"
-      },
-      "wecom": {
-        "installPath": "/workspace/projects/extensions/wecom",
-        "installedAt": "2026-03-08T06:38:35.736Z",
-        "integrity": "sha512-ql8jn4CCqFS/26VHqi0pQakRAM4rzlo4anZtUKnjoAc1Pvf+umq6AgyIZ8U4aNsN+BO8rjjhmu/2vGXX87A0zQ==",
-        "resolvedAt": "2026-03-08T06:36:42.450Z",
-        "resolvedName": "@wecom/wecom-openclaw-plugin",
-        "resolvedSpec": "@wecom/wecom-openclaw-plugin@1.0.0",
-        "resolvedVersion": "1.0.0",
-        "shasum": "d903bafcb970107b1d4629d1b26d9f8b4e6b5121",
-        "source": "npm",
-        "spec": "@wecom/wecom-openclaw-plugin",
-        "version": "1.0.0"
+    "nodes": {
+      "browser": {
+        "mode": "off"
       }
     }
   },
   "skills": {
+    "install": {
+      "nodeManager": "npm"
+    },
     "entries": {
       "1password": {
         "enabled": false
@@ -423,32 +365,92 @@
       "wacli": {
         "enabled": false
       }
-    },
-    "install": {
-      "nodeManager": "npm"
     }
   },
-  "tools": {
-    "deny": [
-      "tts",
-      "browser"
+  "plugins": {
+    "allow": [
+      "wecom",
+      "openclaw-cozeloop-trace",
+      "openclaw-lark",
+      "coze-openclaw-plugin"
     ],
-    "web": {
-      "fetch": {
+    "entries": {
+      "coze-openclaw-plugin": {
+        "enabled": true,
+        "config": {
+          "apiKey": "${COZE_WORKLOAD_IDENTITY_API_KEY}"
+        }
+      },
+      "feishu": {
         "enabled": false
       },
-      "search": {
-        "enabled": false
+      "openclaw-cozeloop-trace": {
+        "enabled": true,
+        "config": {
+          "authorization": "Bearer ${COZE_LOOP_API_TOKEN}",
+          "workspaceId": "${COZE_PROJECT_SPACE_ID}"
+        }
+      },
+      "openclaw-lark": {
+        "enabled": true
+      },
+      "wecom": {
+        "enabled": true
+      }
+    },
+    "installs": {
+      "coze-openclaw-plugin": {
+        "source": "npm",
+        "spec": "coze-openclaw-plugin",
+        "installPath": "/workspace/projects/extensions/coze-openclaw-plugin",
+        "version": "0.1.1",
+        "resolvedName": "coze-openclaw-plugin",
+        "resolvedVersion": "0.1.1",
+        "resolvedSpec": "coze-openclaw-plugin@0.1.1",
+        "integrity": "sha512-7eXudz7Ps8Lce09FpsUiSbFBsfn7p/T2WvKHmisymlf3LP6XW7RRWbWl2F1hfg05b9PPfEwMwO41EDdxYYIgUQ==",
+        "shasum": "9e0a6c2dc0564baba2d5e9e008848e502c2f790a",
+        "resolvedAt": "2026-03-13T14:14:02.620Z",
+        "installedAt": "2026-03-13T14:15:59.304Z"
+      },
+      "openclaw-cozeloop-trace": {
+        "source": "npm",
+        "spec": "@cozeloop/openclaw-cozeloop-trace",
+        "installPath": "/workspace/projects/extensions/openclaw-cozeloop-trace",
+        "version": "0.1.1",
+        "resolvedName": "@cozeloop/openclaw-cozeloop-trace",
+        "resolvedVersion": "0.1.1",
+        "resolvedSpec": "@cozeloop/openclaw-cozeloop-trace@0.1.1",
+        "integrity": "sha512-TbKDqaTGZ4uIObeoiT6uPjnI1uQ6QIXp2ZIYJi+gprnJeP+y7YLUPPbDjO4e6r564fy0axhDYdRaCRw/sG15kA==",
+        "shasum": "0ce37514af019b73d270a70e1dd78c116ee2ed53",
+        "resolvedAt": "2026-03-13T13:34:51.625Z",
+        "installedAt": "2026-03-13T13:34:57.773Z"
+      },
+      "openclaw-lark": {
+        "source": "npm",
+        "spec": "@larksuite/openclaw-lark",
+        "installPath": "/workspace/projects/extensions/openclaw-lark",
+        "version": "2026.3.12",
+        "resolvedName": "@larksuite/openclaw-lark",
+        "resolvedVersion": "2026.3.12",
+        "resolvedSpec": "@larksuite/openclaw-lark@2026.3.12",
+        "integrity": "sha512-MNcDrerQrO42I09w+M8q6dwnWHMKxOnXSCLG4qNwcekjGeDmA53lIuWJtGMpjTzvDjYkoWnN+8Zg78+FRCSV9w==",
+        "shasum": "113a4f9e9802fbb6b8c65677f1ede2c36e823a72",
+        "resolvedAt": "2026-03-13T13:34:58.569Z",
+        "installedAt": "2026-03-13T13:35:11.560Z"
+      },
+      "wecom": {
+        "source": "npm",
+        "spec": "@wecom/wecom-openclaw-plugin",
+        "installPath": "/workspace/projects/extensions/wecom",
+        "version": "1.0.0",
+        "resolvedName": "@wecom/wecom-openclaw-plugin",
+        "resolvedVersion": "1.0.0",
+        "resolvedSpec": "@wecom/wecom-openclaw-plugin@1.0.0",
+        "integrity": "sha512-ql8jn4CCqFS/26VHqi0pQakRAM4rzlo4anZtUKnjoAc1Pvf+umq6AgyIZ8U4aNsN+BO8rjjhmu/2vGXX87A0zQ==",
+        "shasum": "d903bafcb970107b1d4629d1b26d9f8b4e6b5121",
+        "resolvedAt": "2026-03-08T06:36:42.450Z",
+        "installedAt": "2026-03-08T06:38:35.736Z"
       }
     }
-  },
-  "update": {
-    "checkOnStart": false
-  },
-  "wizard": {
-    "lastRunAt": "2026-02-05T16:16:05.545Z",
-    "lastRunCommand": "onboard",
-    "lastRunMode": "local",
-    "lastRunVersion": "2026.2.1"
   }
 }
