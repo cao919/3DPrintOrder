@@ -42,8 +42,11 @@
      * Cache DOM elements for performance
      */
     function cacheElements() {
+        console.log('Caching elements...');
         elements.uploadArea = document.getElementById('uploadArea');
+        console.log('uploadArea element found:', elements.uploadArea);
         elements.fileInput = document.getElementById('fileInput');
+        console.log('fileInput element found:', elements.fileInput);
         elements.uploadProgress = document.getElementById('uploadProgress');
         elements.progressFill = document.getElementById('progressFill');
         elements.progressPercent = document.getElementById('progressPercent');
@@ -98,8 +101,42 @@
      * Bind all event listeners
      */
     function bindEvents() {
+        console.log('Binding events...');
+        console.log('uploadArea element:', elements.uploadArea);
+        console.log('fileInput element:', elements.fileInput);
+        
         // File upload
-        elements.uploadArea.addEventListener('click', () => elements.fileInput.click());
+        elements.uploadArea.addEventListener('click', (e) => {
+            console.log('Upload area clicked', e);
+            console.log('fileInput element before click:', elements.fileInput);
+            if (elements.fileInput) {
+                console.log('Calling fileInput.click()');
+                try {
+                    // 尝试直接点击fileInput
+                    elements.fileInput.click();
+                    console.log('fileInput.click() called successfully');
+                } catch (error) {
+                    console.error('Error calling fileInput.click():', error);
+                    // 尝试另一种方法：创建一个临时的file input并触发点击
+                    console.log('Trying alternative method...');
+                    const tempInput = document.createElement('input');
+                    tempInput.type = 'file';
+                    tempInput.accept = '.stl,.obj,.3mf';
+                    tempInput.style.display = 'none';
+                    document.body.appendChild(tempInput);
+                    tempInput.addEventListener('change', (event) => {
+                        if (event.target.files.length > 0) {
+                            uploadFile(event.target.files[0]);
+                        }
+                        document.body.removeChild(tempInput);
+                    });
+                    tempInput.click();
+                    console.log('Alternative method executed');
+                }
+            } else {
+                console.error('fileInput element not found!');
+            }
+        });
         elements.uploadArea.addEventListener('dragover', handleDragOver);
         elements.uploadArea.addEventListener('dragleave', handleDragLeave);
         elements.uploadArea.addEventListener('drop', handleDrop);
@@ -141,19 +178,33 @@
 
     function handleDragOver(e) {
         e.preventDefault();
+        console.log('Dragover event');
         elements.uploadArea.classList.add('dragover');
+        // 添加视觉反馈
+        elements.uploadArea.style.backgroundColor = 'rgba(233, 69, 96, 0.2)';
+        elements.uploadArea.style.borderColor = '#e94560';
     }
 
     function handleDragLeave(e) {
         e.preventDefault();
+        console.log('Dragleave event');
         elements.uploadArea.classList.remove('dragover');
+        // 移除视觉反馈
+        elements.uploadArea.style.backgroundColor = 'rgba(15, 52, 96, 0.2)';
+        elements.uploadArea.style.borderColor = 'rgba(255, 255, 255, 0.15)';
     }
 
     function handleDrop(e) {
         e.preventDefault();
+        console.log('Drop event');
         elements.uploadArea.classList.remove('dragover');
+        // 移除视觉反馈
+        elements.uploadArea.style.backgroundColor = 'rgba(15, 52, 96, 0.2)';
+        elements.uploadArea.style.borderColor = 'rgba(255, 255, 255, 0.15)';
         const files = e.dataTransfer.files;
+        console.log('Files:', files);
         if (files.length > 0) {
+            console.log('Uploading file:', files[0]);
             uploadFile(files[0]);
         }
     }
@@ -166,8 +217,10 @@
     }
 
     async function uploadFile(file) {
+        console.log('Upload file function called:', file);
         const allowedTypes = ['.stl', '.obj', '.3mf'];
         const ext = '.' + file.name.split('.').pop().toLowerCase();
+        console.log('File extension:', ext);
         
         if (!allowedTypes.includes(ext)) {
             showToast(`不支持的文件格式 ${ext}，请上传 STL、OBJ 或 3MF 文件`, true);
@@ -188,6 +241,7 @@
         formData.append('file', file);
 
         try {
+            console.log('Creating XMLHttpRequest');
             const xhr = new XMLHttpRequest();
 
             xhr.upload.addEventListener('progress', (e) => {
@@ -199,8 +253,10 @@
             });
 
             xhr.addEventListener('load', () => {
+                console.log('XHR load event, status:', xhr.status);
                 if (xhr.status >= 200 && xhr.status < 300) {
                     const response = JSON.parse(xhr.responseText);
+                    console.log('Upload success, response:', response);
                     handleUploadSuccess(response, file);
                 } else {
                     let errorMsg = '上传失败';
@@ -208,18 +264,28 @@
                         const err = JSON.parse(xhr.responseText);
                         errorMsg = err.error || errorMsg;
                     } catch(e) {}
+                    console.log('Upload error:', errorMsg);
                     handleUploadError(errorMsg);
                 }
             });
 
             xhr.addEventListener('error', () => {
+                console.log('XHR error event');
                 handleUploadError('网络错误，请检查后端服务是否启动 (http://localhost:5000)');
             });
 
+            xhr.addEventListener('timeout', () => {
+                console.log('XHR timeout event');
+                handleUploadError('上传超时');
+            });
+
+            console.log('Opening XHR request to:', `${API_BASE}/upload`);
             xhr.open('POST', `${API_BASE}/upload`);
             xhr.send(formData);
+            console.log('XHR request sent');
 
         } catch (err) {
+            console.error('Upload error:', err);
             handleUploadError('上传出错: ' + err.message);
         }
     }
@@ -277,22 +343,31 @@
 
     async function load3DModel(file) {
         try {
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                const data = e.target.result;
-                
-                if (file.name.endsWith('.stl') || file.name.endsWith('.obj')) {
+            if (file.name.endsWith('.stl')) {
+                // For STL, try both binary and ASCII formats
+                // First try as binary
+                const arrayBufferReader = new FileReader();
+                arrayBufferReader.onload = (e) => {
+                    const data = e.target.result;
                     viewer.loadModel(data, file.name, state.color);
-                } else {
-                    // For 3MF, need text content
-                    const textReader = new FileReader();
-                    textReader.onload = (te) => {
-                        viewer.loadModel(te.target.result, file.name, state.color);
-                    };
-                    textReader.readAsText(file);
-                }
-            };
-            reader.readAsArrayBuffer(file);
+                };
+                arrayBufferReader.readAsArrayBuffer(file);
+            } else if (file.name.endsWith('.obj')) {
+                // For OBJ, use text format
+                const textReader = new FileReader();
+                textReader.onload = (e) => {
+                    const data = e.target.result;
+                    viewer.loadModel(data, file.name, state.color);
+                };
+                textReader.readAsText(file);
+            } else if (file.name.endsWith('.3mf')) {
+                // For 3MF, need text content
+                const textReader = new FileReader();
+                textReader.onload = (te) => {
+                    viewer.loadModel(te.target.result, file.name, state.color);
+                };
+                textReader.readAsText(file);
+            }
         } catch (err) {
             showToast('模型加载失败，将显示默认模型', true);
             // Viewer will show placeholder
@@ -640,6 +715,30 @@
         }, 3000);
     }
 
+    // Test file input click
+    function testFileInput() {
+        console.log('Testing fileInput.click()...');
+        console.log('fileInput element:', elements.fileInput);
+        if (elements.fileInput) {
+            console.log('Attempting to click fileInput...');
+            // setTimeout to ensure DOM is fully loaded
+            setTimeout(() => {
+                try {
+                    elements.fileInput.click();
+                    console.log('fileInput.click() executed successfully');
+                } catch (error) {
+                    console.error('Error clicking fileInput:', error);
+                }
+            }, 1000);
+        } else {
+            console.error('fileInput element not found');
+        }
+    }
+
     // Start the app
-    document.addEventListener('DOMContentLoaded', init);
+    document.addEventListener('DOMContentLoaded', () => {
+        init();
+        // Uncomment the line below to test file input click on page load
+        // testFileInput();
+    });
 })();

@@ -1,3 +1,7 @@
+// Import Three.js and related modules
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
 /**
  * Three.js 3D Viewer for 3D Print Order System
  */
@@ -46,12 +50,22 @@ class ThreeViewer {
         this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
         // Controls
-        this.controls = new THREE.OrbitControls(this.camera, this.canvas);
-        this.controls.enableDamping = true;
-        this.controls.dampingFactor = 0.08;
-        this.controls.enablePan = true;
-        this.controls.minDistance = 1;
-        this.controls.maxDistance = 100;
+        try {
+            this.controls = new OrbitControls(this.camera, this.canvas);
+            this.controls.enableDamping = true;
+            this.controls.dampingFactor = 0.08;
+            this.controls.enablePan = true;
+            this.controls.minDistance = 1;
+            this.controls.maxDistance = 100;
+            console.log('OrbitControls initialized successfully');
+        } catch (error) {
+            console.warn('OrbitControls not available, using basic controls:', error);
+            // Fallback: create a simple controls object
+            this.controls = {
+                update: function() {},
+                target: new THREE.Vector3(0, 0, 0)
+            };
+        }
 
         // Lights
         const ambientLight = new THREE.AmbientLight(0xffffff, 0.4);
@@ -121,6 +135,17 @@ class ThreeViewer {
 
         if (extension === 'stl') {
             geometry = this.parseSTL(data);
+            // If parsing fails and data is ArrayBuffer, try to convert to string and parse as ASCII
+            if (!geometry && data instanceof ArrayBuffer) {
+                try {
+                    const textDecoder = new TextDecoder('utf-8');
+                    const textData = textDecoder.decode(data);
+                    geometry = this.parseSTLAscii(textData);
+                    console.log('STL parsing failed as binary, trying as ASCII');
+                } catch (error) {
+                    console.error('Error converting ArrayBuffer to string:', error);
+                }
+            }
         } else if (extension === 'obj') {
             geometry = this.parseOBJ(data);
         } else if (extension === '3mf') {
@@ -131,6 +156,7 @@ class ThreeViewer {
         if (!geometry) {
             // Fallback: create a demo cube
             geometry = new THREE.BoxGeometry(2, 2, 2);
+            console.log('Using fallback cube geometry');
         }
 
         // Center geometry
@@ -168,7 +194,16 @@ class ThreeViewer {
 
     parseSTL(data) {
         // Check if ASCII or Binary STL
-        const isBinary = !data.trim().startsWith('solid');
+        let isBinary = false;
+        
+        // Check if data is an ArrayBuffer (binary STL)
+        if (data instanceof ArrayBuffer) {
+            isBinary = true;
+        }
+        // Check if data is a string (ASCII STL)
+        else if (typeof data === 'string') {
+            isBinary = !data.trim().startsWith('solid');
+        }
         
         if (isBinary) {
             return this.parseSTLBinary(data);
@@ -210,26 +245,50 @@ class ThreeViewer {
     }
 
     parseSTLBinary(data) {
-        const reader = new DataView(data);
-        const numTriangles = reader.getUint32(80, true);
-        const vertices = [];
-        
-        for (let i = 0; i < numTriangles; i++) {
-            const offset = 84 + i * 50;
-            for (let j = 0; j < 3; j++) {
-                const vertexOffset = offset + 12 + j * 12;
-                vertices.push(
-                    reader.getFloat32(vertexOffset, true),
-                    reader.getFloat32(vertexOffset + 4, true),
-                    reader.getFloat32(vertexOffset + 8, true)
-                );
+        try {
+            const reader = new DataView(data);
+            let numTriangles = reader.getUint32(80, true);
+            const vertices = [];
+            
+            // Calculate the expected size of the file
+            const expectedSize = 84 + numTriangles * 50;
+            if (data.byteLength < expectedSize) {
+                console.warn('STL file is too small for the number of triangles specified, will parse as much as possible');
+                // Calculate how many triangles we can actually parse
+                numTriangles = Math.floor((data.byteLength - 84) / 50);
             }
-        }
+            
+            for (let i = 0; i < numTriangles; i++) {
+                const offset = 84 + i * 50;
+                for (let j = 0; j < 3; j++) {
+                    const vertexOffset = offset + 12 + j * 12;
+                    // Check if vertexOffset is within bounds
+                    if (vertexOffset + 8 < data.byteLength) {
+                        vertices.push(
+                            reader.getFloat32(vertexOffset, true),
+                            reader.getFloat32(vertexOffset + 4, true),
+                            reader.getFloat32(vertexOffset + 8, true)
+                        );
+                    } else {
+                        console.warn('STL file truncated at triangle', i);
+                        break;
+                    }
+                }
+            }
 
-        const geometry = new THREE.BufferGeometry();
-        geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
-        geometry.computeVertexNormals();
-        return geometry;
+            if (vertices.length === 0) {
+                console.error('No vertices parsed from STL file');
+                return null;
+            }
+
+            const geometry = new THREE.BufferGeometry();
+            geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+            geometry.computeVertexNormals();
+            return geometry;
+        } catch (error) {
+            console.error('Error parsing binary STL:', error);
+            return null;
+        }
     }
 
     parseOBJ(data) {
@@ -406,4 +465,5 @@ class ThreeViewer {
 }
 
 // Export for global use
+export default ThreeViewer;
 window.ThreeViewer = ThreeViewer;
